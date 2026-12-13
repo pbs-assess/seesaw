@@ -3,13 +3,15 @@ library(tidyr)
 library(ggplot2)
 source(here::here("analysis/R/plotting.R"))
 
-# Self-test fits are the only caches that record wall times for every model
+# Self-test fits are the only caches that record wall times for every model.
+# Only the alternating design has all five models fit to the same data.
 files <- c("QCS + HS" = "self-test-qcs-hs.rds", "NWFSC" = "self-test-nwfsc.rds")
 files <- files[file.exists(here::here("data-generated", files))]
 
 times <- purrr::imap(files, \(file, survey) {
   readRDS(here::here("data-generated", file))$indexes |>
-    distinct(species, rep, design, model, fit_time, index_time) |>
+    filter(design == "alternating") |>
+    distinct(species, rep, model, fit_time, index_time) |>
     mutate(survey = survey)
 }) |>
   bind_rows() |>
@@ -19,7 +21,8 @@ times <- purrr::imap(files, \(file, survey) {
     minutes = minutes / 60,
     step = factor(step, c("fit_time", "index_time"), c("Model fitting", "Index calculation")),
     survey = factor(survey, names(files)),
-    species = tools::toTitleCase(species)
+    species = tools::toTitleCase(species),
+    model = model_label(model)
   )
 
 model_order <- times |>
