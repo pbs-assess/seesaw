@@ -64,6 +64,15 @@ seesaw_signed_error <- function(est, true, year, phase, window) {
   100 * (exp(b_est - b_true) - 1)
 }
 
+# Share of windows whose seesaw error has the same sign as the mean across
+# windows: near 1 when averaging the signed betas loses little to cancellation
+window_sign_agreement <- function(est, true, year, phase, window) {
+  b_est <- moving_window(est, year, phase, window)$beta
+  b_true <- moving_window(true, year, phase, window)$beta
+  error <- b_est - b_true
+  mean(sign(error) == sign(mean(error)))
+}
+
 # Above 1, the index is wigglier than the truth (differencing weights the
 # period-2 seesaw most); below 1, it is oversmoothed
 year_to_year_sd_ratio <- function(est, true) {
