@@ -14,6 +14,14 @@ grid0 <- readRDS(here::here("data-raw/garn_ruse_predgrid.rds")) |>
   ungroup() |>
   mutate(gear = as.character(gear))
 site_lu <- distinct(grid0, site, subarea)
+# Predict for one gear, the most common (4312: 2025 of 3291 sets), with every
+# site weighted equally. Gear is a factor with no interactions in a
+# Poisson-link delta model, so the choice of gear only rescales the index.
+pred_gear <- "4312"
+grid0 <- grid0 |>
+  filter(gear == pred_gear) |>
+  mutate(area = 1)
+stopifnot(nrow(grid0) == nrow(site_lu))
 stopifnot(!any(duplicated(site_lu$site)))
 
 # Keep the sites in the prediction grid; this drops sites north of ~67 N that
