@@ -43,19 +43,24 @@ fits=(
 figs=(
   fig-case-study-maps
   fig-case-study-seesaw
+  fig-case-study-seesaw-bc-trawl-coverage
   fig-self-tests
+  fig-self-test-stability
   fig-gradient-mechanism
   fig-norway-full-coverage
   fig-sampling-designs
   fig-prior-sensitivity
   fig-gradient-grid
   fig-timing
+  tab-species
+  tab-values
 )
 
 run() {
   echo "$(date '+%F %T') start $1" >> logs/run-all.log
   Rscript "analysis/$1.R" > "logs/$1.log" 2>&1
-  echo "$(date '+%F %T') done $1 (exit $?)" >> logs/run-all.log
+  local status=$?
+  echo "$(date '+%F %T') done $1 (exit $status)" >> logs/run-all.log
 }
 
 Rscript -e 'pkgs <- c("sdmTMB", "TMB", "fmesher", "surveyjoin", "gfplot", "dplyr", "ggplot2", "patchwork", "ggh4x", "furrr", "future", "sf", "tictoc"); for (p in pkgs) library(p, character.only = TRUE); print(sessionInfo())' > session-info.txt 2>&1
