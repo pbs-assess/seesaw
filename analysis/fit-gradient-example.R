@@ -3,8 +3,12 @@
 
 source(here::here("analysis/R/gradient-sim.R"))
 
-example <- run_gradient_task(delta = 2, sigma_O = 1, seed = 1, return_fits = TRUE)
-stopifnot(!some(example$fits, is.null))
-example$fits <- lapply(example$fits, strip_sdmTMB)
-dir.create(here::here("data-generated"), showWarnings = FALSE)
-saveRDS(example, here::here("data-generated/gradient-example.rds"))
+out_file <- here::here("data-generated/gradient-example.rds")
+
+if (!file.exists(out_file)) {
+  example <- run_gradient_task(delta = 2, sigma_O = 1, seed = 1, return_fits = TRUE)
+  stopifnot(!some(example$fits, is.null))
+  example$fits <- lapply(example$fits, strip_sdmTMB)
+  dir.create(dirname(out_file), showWarnings = FALSE)
+  saveRDS(example, out_file)
+}
