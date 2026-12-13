@@ -111,7 +111,7 @@ if (!file.exists(case_file)) {
   family_choice <- c(family_choice, from_cache[!is.na(from_cache)])
   to_choose <- names(from_cache)[is.na(from_cache)]
   if (length(to_choose) > 0L) {
-    future::plan(future::multisession, workers = min(70L, length(to_choose), parallelly::availableCores()))
+    future::plan(future::multisession, workers = min(60L, length(to_choose), parallelly::availableCores()))
     chosen <- furrr::future_map_chr(set_names(to_choose), choose_family, .options = furrr_opts(scheduling = Inf))
     future::plan(future::sequential)
     family_choice <- c(family_choice, chosen)
@@ -135,5 +135,5 @@ fit_bc_longline <- function(species, model) {
 run_case_study(
   longline_species, fit_bc_longline,
   file = case_file,
-  n_workers = min(70L, parallelly::availableCores())
+  n_workers = min(60L, parallelly::availableCores())
 )

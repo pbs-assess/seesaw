@@ -47,5 +47,5 @@ fit_bc_trawl_all <- function(species, model) {
 run_case_study(
   trawl_species, fit_bc_trawl_all,
   file = here::here("data-generated/case-study-bc-trawl-all.rds"),
-  n_workers = min(70L, parallelly::availableCores())
+  n_workers = min(60L, parallelly::availableCores())
 )

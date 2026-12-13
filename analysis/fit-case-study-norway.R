@@ -45,6 +45,6 @@ norway_species <- sets |>
 run_case_study(
   norway_species, fit_norway,
   file = here::here("data-generated/case-study-norway.rds"),
-  n_workers = min(70L, parallelly::availableCores()),
+  n_workers = min(60L, parallelly::availableCores()),
   designs = c("alternating", "all")
 )
