@@ -18,7 +18,7 @@ g <- ggplot(m$by_cell, aes(delta, seesaw_med, colour = factor(sigma_O))) +
     expand = expansion(mult = 0.08)
   ) +
   scale_colour_viridis_d(end = 0.85) +
-  facet_wrap(~model) +
+  facet_wrap(~model, labeller = as_labeller(model_label)) +
   labs(
     x = expression("North-south difference in log density" ~ (Delta)),
     y = "Signed seesaw error (%)\n(north years too high)",

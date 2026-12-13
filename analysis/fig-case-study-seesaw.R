@@ -52,7 +52,7 @@ plot_A_panel <- function(d, top, title, tag, show_x_title) {
     ))
   }
   g +
-    scale_x_discrete(limits = model_order) +
+    scale_x_discrete(limits = model_order, labels = model_label) +
     labs(title = title, tag = tag) +
     theme(
       legend.position = "none",
@@ -87,7 +87,7 @@ plot_sparklines <- function(out, d_A, top, show_header) {
     species = factor(top[1], levels = top),
     model = factor(spark_models, levels = spark_models),
     year = mean(range(dat$year)),
-    label = spark_models
+    label = model_label(spark_models)
   )
 
   ggplot(dat, aes(year, log_est, colour = species)) +

@@ -53,10 +53,10 @@ g_indexes <- ggplot(panel_labs(indexes_scaled), aes(cal_year, est)) +
   geom_ribbon(aes(cal_year, ymin = ref_lwr, ymax = ref_upr), data = reference_panels, fill = "grey85", inherit.aes = FALSE) +
   geom_line(aes(y = ref_est), data = reference_panels, colour = "black") +
   geom_line(colour = "#1B9E77") +
-  geom_point(aes(shape = primary_survey), colour = "#1B9E77") +
+  geom_point(aes(shape = sub("^SYN ", "", primary_survey)), colour = "#1B9E77") +
   facet_grid(target_lab ~ sdlog_lab) +
   scale_x_continuous(breaks = c(2010, 2020)) +
-  scale_shape_manual(values = c(`SYN HS` = 19, `SYN QCS` = 21)) +
+  scale_shape_manual(values = c(HS = 19, QCS = 21)) +
   labs(x = "Year", y = "Relative biomass index", shape = "Region sampled") +
   theme(legend.position = "bottom")
 ggsave(here::here("figs/prior-sensitivity-indexes.pdf"), g_indexes, width = 7, height = 5)

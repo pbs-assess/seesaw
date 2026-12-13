@@ -6,10 +6,12 @@ source(here::here("analysis/R/plotting.R"))
 
 norway_models <- c("IID RF, factor(year)", "IID RF, RW year")
 norway_window <- 10L # calendar years
-norway_data <- c(alternating = "Alternating only", all = "With full 2024-2026")
+norway_data <- c(alternating = "Alternating coverage only", all = "With full coverage 2024–2026")
 norway_colours <- set_names(c("#CC79A7", "#009E73"), norway_data)
 
 norway <- readRDS(here::here("data-generated/case-study-norway.rds"))$indexes |>
+  # title case, matching the case-study figure (e.g., Atlantic Cod)
+  mutate(species = tools::toTitleCase(species)) |>
   filter(model %in% norway_models) |>
   mutate(data = norway_data[design]) |>
   # only species with every model fit under both designs, so both panels show
@@ -50,19 +52,19 @@ g_norway_A <- ggplot(norway_A, aes(A_max, species)) +
     arrow = arrow(length = unit(4, "pt"), type = "closed")
   ) +
   geom_point(aes(colour = data)) +
-  facet_wrap(~model) +
+  facet_wrap(~model, labeller = as_labeller(model_label)) +
   scale_x_sqrt(breaks = c(0, 50, 200, 500, 1000, 2000)) +
   # all species in factor order, though some have no arrow
   scale_y_discrete(drop = FALSE) +
   scale_colour_manual(values = norway_colours) +
   labs(
-    x = paste0("Maximum biennial amplitude (%) across ", norway_window, "-year windows"), y = NULL, colour = NULL
+    x = paste0("Maximum seesaw amplitude, A (%), across ", norway_window, "-year windows"), y = NULL, colour = NULL
   )
 
 # The three most abundant fitted stocks: a typical seesaw that the full years
 # shrink (pollack), one they overcorrect (cod; the South got relatively poorer
 # by 2024-2026), and one with no seesaw to fix (saithe)
-norway_ts_species <- c("Pollack", "Atlantic cod", "Saithe")
+norway_ts_species <- c("Pollack", "Atlantic Cod", "Saithe")
 
 # Rows b and c plot log10 by hand rather than use scale_y_log10(), which would
 # turn the shading's -Inf into NaN; the axis is labelled on the original scale
@@ -114,6 +116,7 @@ g_norway_ts <- norway |>
 # as in fig-case-study-maps.R
 subarea_colours <- c(North = "#0072B2", South = "#D55E00")
 g_subarea <- readRDS(here::here("data-generated/norway-subarea.rds")) |>
+  mutate(species = tools::toTitleCase(species)) |>
   mutate(species = factor(species, levels = norway_ts_species)) |>
   mutate(across(c(est, lwr, upr), \(x) x / exp(mean(log(est)))), .by = species) |>
   ggplot(aes(year, log10(est), colour = subarea)) +

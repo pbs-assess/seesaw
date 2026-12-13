@@ -5,6 +5,18 @@ library(ggplot2)
 theme_set(ggsidekick::theme_sleek())
 dir.create(here::here("figs"), showWarnings = FALSE)
 
+# The paper's name for a model. Code and caches keep "factor(year)": the cached
+# fits are named and looked up by it, so renaming it would orphan them.
+model_label <- function(x) {
+  relabel <- \(s) sub("factor(year)", "factor year", s, fixed = TRUE)
+  if (is.factor(x)) {
+    levels(x) <- relabel(levels(x))
+    x
+  } else {
+    relabel(x)
+  }
+}
+
 # Okabe-Ito (colour-blind safe), dropping black and yellow
 highlight_colours <- function(n) {
   unname(palette.colors(palette = "Okabe-Ito"))[c(2, 3, 4, 6, 7, 8)][seq_len(n)]
@@ -13,7 +25,7 @@ highlight_colours <- function(n) {
 # Case studies -------------------------------------------------------------------
 
 # max_A: one row per species x model with the maximum A across windows
-plot_A_moving_window <- function(max_A, window, top_species) {
+plot_A_moving_window <- function(max_A, window, top_species, colours = highlight_colours(length(top_species))) {
   dat <- mutate(
     max_A,
     model = reorder(model, A, FUN = mean),
@@ -21,7 +33,7 @@ plot_A_moving_window <- function(max_A, window, top_species) {
   )
   n_hl <- length(top_species)
   pal <- setNames(
-    c(highlight_colours(n_hl), "grey50", "black"),
+    c(colours, "grey50", "black"),
     c(top_species, "other", "Mean")
   )
   ggplot(dat, aes(model, A)) +
@@ -38,7 +50,7 @@ plot_A_moving_window <- function(max_A, window, top_species) {
       limits = c(0, NA), breaks = c(0, 2, 10, 25, 50, 100, 200, 400, 600, 800),
       expand = expansion(mult = c(0, 0.05))
     ) +
-    ylab(paste0("Maximum biennial amplitude (%)\nacross ", window, "-year windows")) +
+    ylab(paste0("Maximum seesaw amplitude, A (%)\nacross ", window, "-year windows")) +
     theme(
       axis.title.y = element_blank(),
       panel.grid.major = element_line(colour = "grey90", linewidth = 0.3),

@@ -105,6 +105,7 @@ g_maps <- ggplot(spatial, aes(X, Y, fill = omega)) +
   coord_equal(expand = FALSE) +
   ggh4x::facet_wrap2(
     ~field,
+    labeller = as_labeller(model_label),
     strip = ggh4x::strip_themed(
       text_x = map(field_colours, \(x) element_text(colour = x))
     )
@@ -117,7 +118,7 @@ g_profile <- ggplot(profile, aes(omega, Y, colour = field)) +
   geom_vline(xintercept = 0, colour = "grey80") +
   geom_hline(yintercept = region_cutoff, linetype = 2) +
   geom_path() +
-  scale_colour_manual(values = field_colours) +
+  scale_colour_manual(values = field_colours, labels = model_label) +
   scale_x_continuous(breaks = log(c(0.25, 1, 4)), labels = fold_labels) +
   scale_y_continuous(expand = c(0, 0)) +
   facet_wrap(~"South-north profile") +
@@ -128,7 +129,7 @@ g_years <- ggplot(year_effects, aes(year, effect, colour = field)) +
   geom_hline(yintercept = 0, colour = "grey80") +
   geom_line() +
   geom_point(aes(shape = region), show.legend = c(colour = FALSE)) + # one colour legend
-  scale_colour_manual(values = field_colours) +
+  scale_colour_manual(values = field_colours, labels = model_label) +
   scale_shape_manual(values = c(North = 16, South = 1)) +
   scale_x_continuous(breaks = seq(2, gradient_n_year, 2)) +
   scale_y_continuous(breaks = log(c(0.5, 1, 2)), labels = fold_labels) +
@@ -141,7 +142,7 @@ g_grid <- ggplot(grid_cells, aes(delta, seesaw_med, colour = model)) +
   geom_line(position = dodge, show.legend = FALSE) +
   geom_point(position = dodge, show.legend = FALSE) +
   geom_point(aes(y = seesaw_error), data = this_rep, shape = 4, position = dodge, show.legend = FALSE) +
-  scale_colour_manual(values = field_colours) +
+  scale_colour_manual(values = field_colours, labels = model_label) +
   scale_x_continuous(
     breaks = log(c(1, 2, 4, 8)),
     labels = fold_labels,
